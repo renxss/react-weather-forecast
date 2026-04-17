@@ -8,7 +8,16 @@ export default function App() {
       <div className="container">
         <Weather defaultCity="Sydney" />
 
-        <footer>coded by renee singh</footer>
+        <footer className="footer">
+          This project was coded by Renee Singh and is open-sourced on{" "}
+          <a
+            href="https://github.com/renxss/react-weather-forecast"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Github
+          </a>
+        </footer>
       </div>
     </div>
   );
