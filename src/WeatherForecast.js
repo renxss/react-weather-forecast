@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./WeatherForecast.css";
 import axios from "axios";
 import WeatherForecastDay from "./WeatherForecastDay";
@@ -42,6 +42,28 @@ export default function WeatherForecast(props) {
     setLoaded(true);
   }
 
+  function load() {
+    let apiKey = "21b0d521c54b5a7cbc3b4d1148791850";
+    let longitude = props.coordinates.lon;
+    let latitude = props.coordinates.lat;
+    let apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`;
+
+    axios
+      .get(apiUrl)
+      .then(handleResponse)
+      .catch((error) => {
+        console.error(
+          "Forecast API error:",
+          error.response?.status,
+          error.response?.data,
+        );
+      });
+  }
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [props.coordinates]);
+
   if (loaded) {
     return (
       <div className="WeatherForecast">
@@ -60,22 +82,9 @@ export default function WeatherForecast(props) {
       </div>
     );
   } else {
-    let apiKey = "21b0d521c54b5a7cbc3b4d1148791850";
-    let longitude = props.coordinates.lon;
-    let latitude = props.coordinates.lat;
-    let apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`;
-
-    axios
-      .get(apiUrl)
-      .then(handleResponse)
-      .catch((error) => {
-        console.error(
-          "Forecast API error:",
-          error.response?.status,
-          error.response?.data,
-        );
-      });
-
+    if (props.coordinates) {
+      load();
+    }
     return null;
   }
 }
