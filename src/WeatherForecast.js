@@ -8,7 +8,37 @@ export default function WeatherForecast(props) {
   let [forecast, setForecast] = useState(null);
 
   function handleResponse(response) {
-    setForecast(response.data.daily);
+    console.log("Forecast data:", response.data);
+    // Group forecast data by day
+    const dailyForecasts = {};
+    response.data.list.forEach((item) => {
+      const date = new Date(item.dt * 1000);
+      const dayKey = date.toDateString();
+
+      if (!dailyForecasts[dayKey]) {
+        dailyForecasts[dayKey] = {
+          dt: item.dt,
+          temp: { min: item.main.temp_min, max: item.main.temp_max },
+          weather: [item.weather[0]],
+          humidity: item.main.humidity,
+          wind: item.wind.speed,
+        };
+      } else {
+        // Update min/max temps
+        dailyForecasts[dayKey].temp.min = Math.min(
+          dailyForecasts[dayKey].temp.min,
+          item.main.temp_min,
+        );
+        dailyForecasts[dayKey].temp.max = Math.max(
+          dailyForecasts[dayKey].temp.max,
+          item.main.temp_max,
+        );
+      }
+    });
+
+    const forecastArray = Object.values(dailyForecasts).slice(0, 7);
+    console.log("Processed forecast:", forecastArray);
+    setForecast(forecastArray);
     setLoaded(true);
   }
 
@@ -33,13 +63,17 @@ export default function WeatherForecast(props) {
     let apiKey = "21b0d521c54b5a7cbc3b4d1148791850";
     let longitude = props.coordinates.lon;
     let latitude = props.coordinates.lat;
-    let apiUrl = `https://api.openweathermap.org/data/2.5/onecall?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric&exclude=current,minutely,hourly,alerts`;
+    let apiUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`;
 
     axios
       .get(apiUrl)
       .then(handleResponse)
       .catch((error) => {
-        console.error("Forecast API error:", error.response?.status, error.response?.data);
+        console.error(
+          "Forecast API error:",
+          error.response?.status,
+          error.response?.data,
+        );
       });
 
     return null;
