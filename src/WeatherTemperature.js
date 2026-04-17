@@ -2,7 +2,6 @@ import React, { useState } from "react";
 
 export default function WeatherTemperature(props) {
   const [unit, setUnit] = useState("celsius");
-
   function showFahrenheit(event) {
     event.preventDefault();
     setUnit("fahrenheit");
@@ -22,9 +21,9 @@ export default function WeatherTemperature(props) {
       <div className="WeatherTemperature">
         <span className="temperature">{Math.round(props.celsius)}</span>
         <span className="unit">
-          &deg;C |{" "}
+          °C |{" "}
           <a href="/" onClick={showFahrenheit}>
-            &deg;F
+            °F
           </a>
         </span>
       </div>
@@ -35,9 +34,9 @@ export default function WeatherTemperature(props) {
         <span className="temperature">{Math.round(fahrenheit())}</span>
         <span className="unit">
           <a href="/" onClick={showCelsius}>
-            &deg;C
+            °C
           </a>{" "}
-          | &deg;F
+          | °F
         </span>
       </div>
     );
